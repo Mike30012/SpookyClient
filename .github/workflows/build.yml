@@ -1,26 +1,17 @@
-Ich lade dir hier meine Minecraft Fabric-Mod SpookyClient.zip hoch. Bitte baue mir die folgenden HUD- und Chat-Features direkt in den Mod-Code ein und gib mir am Ende die fertige SpookyClient.zip zum Download zurück:
-
-1. HUD-Anzeigen oben links (alle einzeln im Mod-Menü an-/ausschaltbar):
-- FPS: Aktuelle Bilder pro Sekunde (FPS: ...)
-- CPS: Klicks pro Sekunde (CPS: ...)
-- Ping: Aktuelle Latenz zum Server (Ping: ... ms)
-- Coords: Aktuelle Position (XYZ: ... / ... / ...)
-- Keys (Keystrokes): Tastenanzeige für W, A, S, D, LMB, RMB direkt unter den Text-Infos oben links
-- Armor (Rüstung + Durability): Zeigt alle angelegten Rüstungsteile (Helm, Brustplatte, Hose, Schuhe) sowie Mainhand und Offhand oben links mit Icon und genauer Haltbarkeit (Durability als Zahlenwert / verbleibende Haltbarkeit) an
-- Weitere Menü-Schalter: Sprint (Toggle-Sprint) und Fullbright
-
-2. Chat-Tabs & Filter-System (Chat-Tabs & 2. Chat im Mod-Menü):
-- Im geöffneten Chat erscheinen unten rechts Buttons zum Wechseln zwischen den Tabs:
-  - Alle: Alle Chat-Nachrichten ungefiltert.
-  - MSG: Filtert Privatnachrichten (Begriffe: ->, flüstert, msg, [msg], [pm], privat).
-  - Geld: Filtert Geld- und Transaktionsnachrichten (Begriffe: $, €, coins, kontostand, erhalten, bezahlt, überwiesen, [geld]).
-- Ungelesen-Anzeige: Neue Nachrichten in inaktiven Tabs markieren den Tab-Button mit * .
-- Eigene Tabs (+-Button): Über einen +-Button neben den Tabs öffnet sich ein Menü zum Erstellen, Speichern und Löschen eigener Tabs mit eigenen Filter-Wörtern (getrennt mit ;). Alle Tabs werden dauerhaft in einer Config-Datei gespeichert.
-
-3. 2. Chat-Fenster (unten rechts):
-- Zeigt den ausgewählten gefilterten Tab (z. B. MSG oder Geld) als eigene Chat-Box unten rechts an – bei geöffnetem Chat oder dauerhaft auf dem Bildschirm, wenn 2. Chat im Menü aktiviert ist.
-
-4. GitHub Actions Workflow:
-- Bitte sorge auch dafür, dass .github/workflows/build.yml die Mod mit Java 25 und Gradle 9.5.0 sauber baut (gradle build) und die fertige .jar aus spookyclient/build/libs/*.jar als Artifact hochlädt.
-
-Bitte gib mir am Ende direkt die fertig aktualisierte SpookyClient.zip als Download-Datei aus.
+{
+"name": "Build SpookyClient",
+"on": ["push", "workflow_dispatch"],
+"jobs": {
+"build": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{"uses": "actions/checkout@v4"},
+{"name": "ZIP entpacken", "run": "unzip -o SpookyClient.zip -d work"},
+{"name": "Java 25", "uses": "actions/setup-java@v4", "with": {"distribution": "temurin", "java-version": "25"}},
+{"name": "Gradle 9.5.0", "uses": "gradle/actions/setup-gradle@v4", "with": {"gradle-version": "9.5.0"}},
+{"name": "Build", "working-directory": "work/spookyclient", "run": "gradle build --stacktrace"},
+{"name": "Jar hochladen", "uses": "actions/upload-artifact@v4", "with": {"name": "SpookyClient", "path": "work/spookyclient/build/libs/*.jar\n!work/spookyclient/build/libs/*-sources.jar"}}
+]
+}
+}
+}
